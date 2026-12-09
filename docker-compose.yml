@@ -1,0 +1,28 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: rutafacil
+      POSTGRES_USER: rutafacil
+      POSTGRES_PASSWORD: 123456
+    ports:
+      - "5432:5432"
+    volumes:
+      - rutafacil_pg:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://rutafacil:123456@db:5432/rutafacil
+      OSRM_URL: http://host.docker.internal:5001
+      SECRET_KEY: trabajoPEP
+      JWT_SECRET_KEY: EstamosHaciendoesto123
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+
+volumes:
+  rutafacil_pg:

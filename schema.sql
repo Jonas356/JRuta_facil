@@ -1,0 +1,149 @@
+CREATE TABLE IF NOT EXISTS empresas (
+  id SERIAL PRIMARY KEY, nombre VARCHAR(150) NOT NULL, nit VARCHAR(30) UNIQUE,
+  direccion_base_agencia VARCHAR(250), base_latitud NUMERIC(10,7), base_longitud NUMERIC(10,7),
+  activo BOOLEAN NOT NULL DEFAULT TRUE, created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS roles (id SERIAL PRIMARY KEY, nombre VARCHAR(50) UNIQUE NOT NULL);
+CREATE TABLE IF NOT EXISTS usuarios (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL REFERENCES empresas(id), nombre VARCHAR(150) NOT NULL,
+  email VARCHAR(150) UNIQUE NOT NULL, password_hash VARCHAR(255) NOT NULL, activo BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS usuario_roles (
+  usuario_id INTEGER NOT NULL REFERENCES usuarios(id), rol_id INTEGER NOT NULL REFERENCES roles(id),
+  PRIMARY KEY (usuario_id, rol_id)
+);
+CREATE TABLE IF NOT EXISTS auditoria (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL, usuario_id INTEGER, accion VARCHAR(100) NOT NULL,
+  entidad VARCHAR(100) NOT NULL, entidad_id INTEGER, motivo TEXT, datos JSONB, created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS vehiculos (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL REFERENCES empresas(id), placa VARCHAR(20) NOT NULL,
+  tipo VARCHAR(50) NOT NULL, capacidad INTEGER NOT NULL, rendimiento_km_l NUMERIC(8,2) NOT NULL,
+  operativo BOOLEAN NOT NULL DEFAULT TRUE, base_latitud NUMERIC(10,7), base_longitud NUMERIC(10,7),
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS choferes (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL REFERENCES empresas(id),
+  usuario_id INTEGER REFERENCES usuarios(id), nombre VARCHAR(150) NOT NULL,
+  licencia_categoria VARCHAR(20) NOT NULL, licencia_vigencia DATE NOT NULL,
+  activo BOOLEAN NOT NULL DEFAULT TRUE, carga_reciente INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS documentacion_vehiculos (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL, vehiculo_id INTEGER NOT NULL REFERENCES vehiculos(id),
+  tipo VARCHAR(50) NOT NULL, vence DATE NOT NULL
+);
+CREATE TABLE IF NOT EXISTS documentacion_choferes (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL, chofer_id INTEGER NOT NULL REFERENCES choferes(id),
+  tipo VARCHAR(50) NOT NULL, vence DATE NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS paquetes_turisticos (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL REFERENCES empresas(id), nombre VARCHAR(150) NOT NULL,
+  destino_latitud NUMERIC(10,7) NOT NULL, destino_longitud NUMERIC(10,7) NOT NULL,
+  distancia_estimada_km NUMERIC(10,2) NOT NULL DEFAULT 0, viatico_diario NUMERIC(10,2) NOT NULL DEFAULT 0,
+  dias INTEGER NOT NULL DEFAULT 1, activo BOOLEAN NOT NULL DEFAULT TRUE
+);
+CREATE TABLE IF NOT EXISTS solicitudes (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL REFERENCES empresas(id),
+  paquete_id INTEGER NOT NULL REFERENCES paquetes_turisticos(id), pasajeros INTEGER NOT NULL,
+  personas_derecho_viatico INTEGER NOT NULL DEFAULT 0, hotel_nombre VARCHAR(150) NOT NULL,
+  hotel_latitud NUMERIC(10,7) NOT NULL, hotel_longitud NUMERIC(10,7) NOT NULL,
+  salida TIMESTAMPTZ NOT NULL, retorno TIMESTAMPTZ NOT NULL, estado VARCHAR(30) NOT NULL DEFAULT 'Nueva',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS servicios (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL REFERENCES empresas(id),
+  solicitud_id INTEGER NOT NULL REFERENCES solicitudes(id), vehiculo_id INTEGER NOT NULL REFERENCES vehiculos(id),
+  chofer_id INTEGER NOT NULL REFERENCES choferes(id), estado VARCHAR(30) NOT NULL DEFAULT 'Borrador',
+  distancia_a_km NUMERIC(10,2) DEFAULT 0, distancia_b_km NUMERIC(10,2) DEFAULT 0,
+  costo_estimado NUMERIC(12,2) DEFAULT 0, ruta_geometry JSONB, motivo TEXT,
+  created_at TIMESTAMPTZ DEFAULT NOW(), updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS historial_estado_servicio (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL, servicio_id INTEGER NOT NULL REFERENCES servicios(id),
+  estado_anterior VARCHAR(30), estado_nuevo VARCHAR(30) NOT NULL, motivo TEXT, usuario_id INTEGER,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS alternativas_sugeridas (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL, solicitud_id INTEGER NOT NULL REFERENCES solicitudes(id),
+  vehiculo_id INTEGER NOT NULL REFERENCES vehiculos(id), chofer_id INTEGER NOT NULL REFERENCES choferes(id),
+  costo_estimado NUMERIC(12,2) NOT NULL, ranking INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS parametros_sistema (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL, clave VARCHAR(100) NOT NULL, valor NUMERIC(12,4) NOT NULL,
+  UNIQUE (empresa_id, clave)
+);
+CREATE TABLE IF NOT EXISTS precios_combustible (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL, precio NUMERIC(10,2) NOT NULL, vigente_desde DATE NOT NULL
+);
+CREATE TABLE IF NOT EXISTS gastos_ruta (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL, servicio_id INTEGER NOT NULL REFERENCES servicios(id),
+  tipo VARCHAR(50) NOT NULL, monto NUMERIC(12,2) NOT NULL, fotografia_url VARCHAR(500),
+  sincronizado BOOLEAN NOT NULL DEFAULT FALSE, idempotency_key VARCHAR(100) UNIQUE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS comprobantes (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL, gasto_id INTEGER NOT NULL REFERENCES gastos_ruta(id),
+  archivo_url VARCHAR(500) NOT NULL
+);
+CREATE TABLE IF NOT EXISTS liquidaciones (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL, servicio_id INTEGER NOT NULL UNIQUE REFERENCES servicios(id),
+  monto_total NUMERIC(12,2) NOT NULL, cerrado BOOLEAN NOT NULL DEFAULT FALSE,
+  cerrada_at TIMESTAMPTZ, created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE TABLE IF NOT EXISTS ajustes_liquidacion (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL, liquidacion_id INTEGER NOT NULL REFERENCES liquidaciones(id),
+  monto NUMERIC(12,2) NOT NULL, motivo TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS eventos_sync (
+  id SERIAL PRIMARY KEY, empresa_id INTEGER NOT NULL, idempotency_key VARCHAR(100) UNIQUE NOT NULL,
+  tipo VARCHAR(50) NOT NULL, payload JSONB NOT NULL, procesado BOOLEAN NOT NULL DEFAULT FALSE,
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE OR REPLACE FUNCTION set_updated_at() RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN NEW.updated_at = NOW(); RETURN NEW; END; $$;
+DROP TRIGGER IF EXISTS trg_empresas_updated ON empresas;
+CREATE TRIGGER trg_empresas_updated BEFORE UPDATE ON empresas FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+DROP TRIGGER IF EXISTS trg_servicios_updated ON servicios;
+CREATE TRIGGER trg_servicios_updated BEFORE UPDATE ON servicios FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+ALTER TABLE usuarios ENABLE ROW LEVEL SECURITY;
+ALTER TABLE vehiculos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE choferes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE documentacion_vehiculos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE documentacion_choferes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE paquetes_turisticos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE solicitudes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE servicios ENABLE ROW LEVEL SECURITY;
+ALTER TABLE historial_estado_servicio ENABLE ROW LEVEL SECURITY;
+ALTER TABLE alternativas_sugeridas ENABLE ROW LEVEL SECURITY;
+ALTER TABLE parametros_sistema ENABLE ROW LEVEL SECURITY;
+ALTER TABLE precios_combustible ENABLE ROW LEVEL SECURITY;
+ALTER TABLE gastos_ruta ENABLE ROW LEVEL SECURITY;
+ALTER TABLE comprobantes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE liquidaciones ENABLE ROW LEVEL SECURITY;
+ALTER TABLE ajustes_liquidacion ENABLE ROW LEVEL SECURITY;
+ALTER TABLE auditoria ENABLE ROW LEVEL SECURITY;
+ALTER TABLE eventos_sync ENABLE ROW LEVEL SECURITY;
+
+DO $$
+DECLARE t TEXT;
+BEGIN
+  FOREACH t IN ARRAY ARRAY[
+    'usuarios','vehiculos','choferes','documentacion_vehiculos','documentacion_choferes',
+    'paquetes_turisticos','solicitudes','servicios','historial_estado_servicio',
+    'alternativas_sugeridas','parametros_sistema','precios_combustible','gastos_ruta',
+    'comprobantes','liquidaciones','ajustes_liquidacion','auditoria','eventos_sync'
+  ] LOOP
+    EXECUTE format('DROP POLICY IF EXISTS tenant_isolation ON %I', t);
+    EXECUTE format(
+      'CREATE POLICY tenant_isolation ON %I USING (empresa_id = NULLIF(current_setting(''app.empresa_id'', true), '''')::integer) ' ||
+      'WITH CHECK (empresa_id = NULLIF(current_setting(''app.empresa_id'', true), '''')::integer)',
+      t
+    );
+  END LOOP;
+END $$;

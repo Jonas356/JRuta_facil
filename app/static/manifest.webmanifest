@@ -1,0 +1,8 @@
+{
+  "name": "RutaFácil",
+  "short_name": "RutaFácil",
+  "start_url": "/static/index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0d6efd"
+}
