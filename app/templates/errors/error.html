@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ status }} · RutaFácil{% endblock %}
+{% block content %}
+  <section class="rf-error-card rf-card">
+    <span class="rf-error-code">{{ status }}</span>
+    <h1>{{ message }}</h1>
+    <p class="rf-text-muted">Puedes volver al inicio o iniciar sesión para continuar.</p>
+    <a class="btn btn-primary" href="{{ url_for('auth_pages.login_page') }}">Ir a iniciar sesión</a>
+  </section>
+{% endblock %}

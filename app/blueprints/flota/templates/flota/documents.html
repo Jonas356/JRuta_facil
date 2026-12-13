@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state %}
+{% block title %}Vencimientos · RutaFácil{% endblock %}
+{% block content %}
+  <div class="rf-page-heading"><div><p class="rf-eyebrow rf-eyebrow--blue">CONTROL DOCUMENTAL</p><h1>Vencimientos</h1><p class="rf-text-muted">Documentos vencidos o próximos a vencer en los siguientes 30 días.</p></div><button class="btn btn-light rf-mobile-action" type="button" data-refresh>↻ Actualizar</button></div>
+  <div class="rf-feedback alert alert-danger d-none" data-error role="alert"><strong>No se pudieron cargar las alertas.</strong> <span data-error-message></span><button class="btn btn-sm btn-outline-danger ms-2" type="button" data-retry>Reintentar</button></div>
+  <p class="visually-hidden" data-loading role="status" aria-live="polite">Cargando vencimientos…</p>
+  <div class="rf-skeleton-grid" data-skeleton aria-hidden="true"><div class="rf-skeleton-card"></div><div class="rf-skeleton-card"></div></div>
+  <section data-empty hidden>{{ empty_state("Todo al día", "No hay documentos vencidos ni próximos a vencer.", "✓") }}</section>
+  <div class="rf-dashboard-grid" data-document-groups></div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/flota-documents.js') }}"></script>{% endblock %}

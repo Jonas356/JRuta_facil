@@ -1,6 +1,7 @@
 from app.extensions import db
 from app.models.sync import EventoSync
 
+
 def procesar_evento(empresa_id, idempotency_key, tipo, payload):
     existing = EventoSync.query.filter_by(idempotency_key=idempotency_key).first()
     if existing:

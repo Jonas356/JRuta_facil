@@ -1,0 +1,22 @@
+# Decisiones técnicas
+
+- Se mantiene Flask con factory y Blueprints, SQLAlchemy, PostgreSQL, JWT, Marshmallow y `schema.sql` como fuente de verdad. No se ejecutan migraciones Alembic.
+- El navegador sigue siendo servido por Flask; el contenedor usa Gunicorn. No se incorpora un servidor frontend adicional.
+- Los servicios del portal de chofer se autorizan mediante `Chofer.usuario_id`, dentro de la empresa del JWT. Un servicio ajeno se responde como no encontrado para no revelar su existencia.
+- `Chofer.licencia_vigencia` es la fuente principal para validar la licencia. Las filas de `documentacion_choferes` se consideran documentos adicionales salvo tipos que comienzan con “Licencia”.
+- Una cancelación es transición directa desde `Borrador`, `Confirmado` o `En Curso` y siempre requiere motivo para el historial. `Liquidado` es terminal e inmutable.
+- La geometría de alternativas se serializa como GeoJSON `FeatureCollection` con propiedades `tramo: A` y `tramo: B`; en fallback las geometrías pueden ser `null`.
+- La etiqueta de procedencia es `osrm` solo cuando ambos tramos fueron calculados por OSRM. Si falla cualquiera, se informa `fallback` y se usa distancia estimada en el tramo B.
+- CORS no se habilita por defecto porque el frontend se sirve desde el mismo origen. Los orígenes permitidos se configuran mediante `CORS_ORIGINS`.
+- El healthcheck consulta PostgreSQL y realiza una solicitud OSRM con timeout de 2 segundos. `/health` y `/ready` devuelven 503 si una dependencia no está disponible.
+- La versión añadida de Gunicorn es `27.0.1`, consultada en PyPI; su metadato declara Python `>=3.10`. Se usa solo en la imagen Linux, no para ejecutar el servidor local de Windows.
+- Herramientas de desarrollo se aíslan en `requirements-dev.txt`. Versiones exactas consultadas en PyPI al agregarlas: pytest `9.2.0`, pytest-cov `7.1.0`, Ruff `0.17.7`, mypy `2.4.1` y pre-commit `4.7.0`. El proyecto no eleva por ahora todos los paquetes de runtime porque eso requiere pruebas de compatibilidad separadas.
+- La raíz `/` redirige al login y, después de autenticarse, cada rol llega a su módulo; la PWA del chofer se mantiene en `/static/index.html`.
+- Se retiró el menú temporal de demostración `/prueba`; no forma parte de las rutas de producción.
+- Las pantallas de administración se sirven con Jinja en `/login`, `/admin` y `/flota/*`.
+- Las vistas web usan cookies JWT HttpOnly con `SameSite=Lax`; las operaciones mutables verifican el token CSRF de doble envío. Los endpoints JSON conservan la autenticación `Authorization: Bearer` para los otros módulos.
+- El login solicita el código numérico de empresa. No se publica un catálogo anónimo de empresas porque permitiría enumerar tenants; el código lo proporciona el administrador.
+- Bootstrap `5.3.9`, Inter `5.3.1` y JetBrains Mono `5.3.1` se verificaron en npm y se sirven desde archivos locales con sus licencias. No se usan Google Fonts ni CDN en las vistas.
+- La UI muestra el estado actualmente soportado por el modelo (`Operativo` / `Fuera de servicio`). El estado `Mantenimiento` no se simula porque el modelo y el contrato API actuales solo exponen `operativo`; agregarlo requiere la extensión aditiva del modelo y `schema.sql`.
+- Las listas y acciones dinámicas consumen las APIs actuales desde el mismo origen. Las escrituras de esas pantallas requieren JavaScript; el login y navegación inicial sí son HTML renderizado por servidor. Falta completar fallbacks POST server-side para todos los formularios.
+- El service worker no cachea rutas autenticadas ni respuestas `/api/*`; únicamente conserva recursos estáticos y la PWA pública para evitar retener datos multi-tenant en caché compartido.

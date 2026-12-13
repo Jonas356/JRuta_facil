@@ -1,7 +1,9 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
+
 from app.extensions import db
-from app.models.costos import Liquidacion, GastoRuta
+from app.models.costos import GastoRuta, Liquidacion
+
 
 def conciliar_liquidacion(servicio, empresa_id):
     if servicio.estado != "Liquidado":
@@ -18,10 +20,11 @@ def conciliar_liquidacion(servicio, empresa_id):
     db.session.flush()
     return liquidacion
 
+
 def cerrar_liquidacion(liquidacion):
     if liquidacion.cerrado:
         return liquidacion
     liquidacion.cerrado = True
-    liquidacion.cerrada_at = datetime.now(timezone.utc)
+    liquidacion.cerrada_at = datetime.now(UTC)
     db.session.add(liquidacion)
     return liquidacion

@@ -1,5 +1,7 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from app.extensions import db
+
 
 class ParametroSistema(db.Model):
     __tablename__ = "parametros_sistema"
@@ -8,12 +10,15 @@ class ParametroSistema(db.Model):
     clave = db.Column(db.String(100), nullable=False)
     valor = db.Column(db.Numeric(12, 4), nullable=False)
 
+
 class PrecioCombustible(db.Model):
     __tablename__ = "precios_combustible"
     id = db.Column(db.Integer, primary_key=True)
     empresa_id = db.Column(db.Integer, nullable=False, index=True)
+    combustible = db.Column(db.String(20), nullable=False, default="Gasolina")
     precio = db.Column(db.Numeric(10, 2), nullable=False)
     vigente_desde = db.Column(db.Date, nullable=False)
+
 
 class GastoRuta(db.Model):
     __tablename__ = "gastos_ruta"
@@ -25,7 +30,8 @@ class GastoRuta(db.Model):
     fotografia_url = db.Column(db.String(500))
     sincronizado = db.Column(db.Boolean, default=False, nullable=False)
     idempotency_key = db.Column(db.String(100), unique=True)
-    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(UTC))
+
 
 class Comprobante(db.Model):
     __tablename__ = "comprobantes"
@@ -33,6 +39,7 @@ class Comprobante(db.Model):
     empresa_id = db.Column(db.Integer, nullable=False, index=True)
     gasto_id = db.Column(db.Integer, db.ForeignKey("gastos_ruta.id"), nullable=False)
     archivo_url = db.Column(db.String(500), nullable=False)
+
 
 class Liquidacion(db.Model):
     __tablename__ = "liquidaciones"
@@ -42,7 +49,8 @@ class Liquidacion(db.Model):
     monto_total = db.Column(db.Numeric(12, 2), nullable=False)
     cerrado = db.Column(db.Boolean, default=False, nullable=False)
     cerrada_at = db.Column(db.DateTime(timezone=True))
-    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(UTC))
+
 
 class AjusteLiquidacion(db.Model):
     __tablename__ = "ajustes_liquidacion"

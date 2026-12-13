@@ -1,5 +1,7 @@
-from app.extensions import ma
 from marshmallow import fields, validate
+
+from app.extensions import ma
+
 
 class SolicitudSchema(ma.Schema):
     paquete_id = fields.Integer(required=True)

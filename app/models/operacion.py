@@ -1,5 +1,7 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from app.extensions import db
+
 
 class PaqueteTuristico(db.Model):
     __tablename__ = "paquetes_turisticos"
@@ -12,6 +14,7 @@ class PaqueteTuristico(db.Model):
     viatico_diario = db.Column(db.Numeric(10, 2), nullable=False, default=0)
     dias = db.Column(db.Integer, nullable=False, default=1)
     activo = db.Column(db.Boolean, default=True, nullable=False)
+
 
 class Solicitud(db.Model):
     __tablename__ = "solicitudes"
@@ -26,7 +29,8 @@ class Solicitud(db.Model):
     salida = db.Column(db.DateTime(timezone=True), nullable=False)
     retorno = db.Column(db.DateTime(timezone=True), nullable=False)
     estado = db.Column(db.String(30), default="Nueva", nullable=False)
-    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(UTC))
+
 
 class Servicio(db.Model):
     __tablename__ = "servicios"
@@ -38,11 +42,17 @@ class Servicio(db.Model):
     estado = db.Column(db.String(30), default="Borrador", nullable=False)
     distancia_a_km = db.Column(db.Numeric(10, 2), default=0)
     distancia_b_km = db.Column(db.Numeric(10, 2), default=0)
+    duracion_estimada_min = db.Column(db.Numeric(10, 1), nullable=False, default=0)
     costo_estimado = db.Column(db.Numeric(12, 2), default=0)
     ruta_geometry = db.Column(db.JSON)
     motivo = db.Column(db.Text)
-    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
-    updated_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(UTC))
+    updated_at = db.Column(
+        db.DateTime(timezone=True),
+        default=lambda: datetime.now(UTC),
+        onupdate=lambda: datetime.now(UTC),
+    )
+
 
 class HistorialEstadoServicio(db.Model):
     __tablename__ = "historial_estado_servicio"
@@ -53,7 +63,8 @@ class HistorialEstadoServicio(db.Model):
     estado_nuevo = db.Column(db.String(30), nullable=False)
     motivo = db.Column(db.Text)
     usuario_id = db.Column(db.Integer)
-    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(UTC))
+
 
 class AlternativaSugerida(db.Model):
     __tablename__ = "alternativas_sugeridas"

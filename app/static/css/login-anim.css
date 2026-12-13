@@ -1,0 +1,118 @@
+/* Campos flotantes con línea inferior sobre fondo oscuro */
+.rf-login-form-panel .rf-float-field {
+    position: relative;
+    margin-bottom: 1.35rem;
+}
+
+/* Inputs normales y contraseña */
+.rf-login-form-panel .rf-float-field input.form-control,
+.rf-login-form-panel .rf-float-field .input-group>.form-control {
+    border: none;
+    border-bottom: 2px solid rgba(148, 163, 184, 0.45);
+    border-radius: 0;
+    padding: 0.9rem 0.5rem 0.35rem 0;
+    background-color: transparent !important;
+    box-shadow: none !important;
+    color: #e2e8f0 !important;
+}
+
+/* Al escribir / enfocar: mantener texto claro legible sobre fondo oscuro */
+.rf-login-form-panel .rf-float-field input.form-control:focus,
+.rf-login-form-panel .rf-float-field .input-group>.form-control:focus {
+    border-bottom-color: #3b82f6;
+    background-color: transparent !important;
+    color: #f8fafc !important;
+    outline: none;
+}
+
+/* Evitar fondo/texto oscuro del autocompletado del navegador */
+.rf-login-form-panel .rf-float-field input.form-control:-webkit-autofill,
+.rf-login-form-panel .rf-float-field input.form-control:-webkit-autofill:hover,
+.rf-login-form-panel .rf-float-field input.form-control:-webkit-autofill:focus,
+.rf-login-form-panel .rf-float-field .input-group>.form-control:-webkit-autofill,
+.rf-login-form-panel .rf-float-field .input-group>.form-control:-webkit-autofill:focus {
+    -webkit-text-fill-color: #f8fafc !important;
+    -webkit-box-shadow: 0 0 0 1000px #0b1220 inset !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+/* Etiqueta flotante */
+.rf-login-form-panel .rf-float-field label,
+.rf-login-form-panel .rf-float-field .input-group>label {
+    position: absolute;
+    top: 0.9rem;
+    left: 0;
+    color: #94a3b8;
+    transition: 0.25s ease;
+    pointer-events: none;
+    margin-bottom: 0;
+    z-index: 3;
+}
+
+/* Etiqueta arriba cuando hay foco o ya tiene texto */
+.rf-login-form-panel .rf-float-field input.form-control:focus+label,
+.rf-login-form-panel .rf-float-field input.form-control:not(:placeholder-shown)+label,
+.rf-login-form-panel .rf-float-field .input-group>.form-control:focus+label,
+.rf-login-form-panel .rf-float-field .input-group>.form-control:not(:placeholder-shown)+label {
+    top: -0.45rem;
+    left: 0;
+    color: #60a5fa;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* Botón del ojo en contraseña con línea inferior igual */
+.rf-login-form-panel .rf-float-field .rf-password-toggle {
+    border: none;
+    border-bottom: 2px solid rgba(148, 163, 184, 0.45);
+    border-radius: 0;
+    background-color: transparent !important;
+    color: #94a3b8;
+    box-shadow: none !important;
+}
+
+.rf-login-form-panel .rf-float-field .rf-password-toggle:hover,
+.rf-login-form-panel .rf-float-field .rf-password-toggle:focus {
+    color: #f8fafc;
+}
+
+/* Línea animada inferior */
+.rf-login-form-panel .rf-float-field .underline {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    width: 100%;
+    background-color: #3b82f6;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: 0.25s ease;
+    pointer-events: none;
+}
+
+.rf-login-form-panel .rf-float-field input.form-control:focus~.underline,
+.rf-login-form-panel .rf-float-field:focus-within .underline {
+    transform: scaleX(1);
+}
+
+/* 1. Que el label siempre quede POR ENCIMA del fondo del input */
+.rf-login-form-panel .rf-float-field label,
+.rf-login-form-panel .rf-float-field .input-group>label {
+    z-index: 5 !important;
+}
+
+/* 2. Eliminar el rectángulo oscuro del autocompletado del navegador */
+.rf-login-form-panel .rf-float-field input.form-control:-webkit-autofill,
+.rf-login-form-panel .rf-float-field input.form-control:-webkit-autofill:hover,
+.rf-login-form-panel .rf-float-field input.form-control:-webkit-autofill:focus,
+.rf-login-form-panel .rf-float-field input.form-control:-webkit-autofill:active,
+.rf-login-form-panel .rf-float-field .input-group>.form-control:-webkit-autofill,
+.rf-login-form-panel .rf-float-field .input-group>.form-control:-webkit-autofill:hover,
+.rf-login-form-panel .rf-float-field .input-group>.form-control:-webkit-autofill:focus,
+.rf-login-form-panel .rf-float-field .input-group>.form-control:-webkit-autofill:active {
+    -webkit-text-fill-color: #f8fafc !important;
+    -webkit-box-shadow: 0 0 0 1000px #0f172a inset !important;
+    box-shadow: 0 0 0 1000px #0f172a inset !important;
+    caret-color: #f8fafc;
+    transition: background-color 99999s ease-in-out 0s;
+}

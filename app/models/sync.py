@@ -1,5 +1,7 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from app.extensions import db
+
 
 class EventoSync(db.Model):
     __tablename__ = "eventos_sync"
@@ -9,4 +11,4 @@ class EventoSync(db.Model):
     tipo = db.Column(db.String(50), nullable=False)
     payload = db.Column(db.JSON, nullable=False)
     procesado = db.Column(db.Boolean, default=False, nullable=False)
-    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(UTC))

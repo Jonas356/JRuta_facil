@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Iniciar sesión · RutaFácil{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login-anim.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="rf-login-layout">
+  <div class="rf-login-brand-panel">
+    <a class="rf-brand rf-login-brand" href="{{ url_for('auth_pages.login_page') }}">
+      <span class="rf-brand-mark" aria-hidden="true">R</span>
+      <span>Ruta<span class="rf-brand-light">Fácil</span></span>
+    </a>
+    <div>
+      <p class="rf-eyebrow">GESTIÓN DE TRANSPORTE TURÍSTICO</p>
+      <h1>Tu operación,<br>en una sola ruta.</h1>
+      <p class="rf-login-description">Coordina flota, conductores y documentación desde un espacio seguro para tu
+        empresa.</p>
+    </div>
+    <div class="rf-login-panel-foot"><span aria-hidden="true">✦</span> Diseñado en Bolivia para viajar mejor.</div>
+  </div>
+  <div class="rf-login-form-panel">
+    <div class="rf-login-form-wrap">
+      <span class="rf-mobile-brand-mark" aria-hidden="true">RF</span>
+      <p class="rf-eyebrow rf-eyebrow--blue">BIENVENIDO/A</p>
+      <h2>Inicia sesión</h2>
+      <p class="rf-text-muted">Ingresa tus datos para acceder al panel de RutaFácil.</p>
+      <form action="{{ url_for('auth_pages.login_page') }}" method="post" class="rf-validated-form" novalidate>
+        <input type="hidden" name="next" value="{{ request.args.get('next', '') }}">
+
+        <div class="rf-float-field">
+          <input id="empresa_id" name="empresa_id" class="form-control form-control-lg" type="number" min="1"
+            inputmode="numeric" autocomplete="organization" placeholder=" " required
+            aria-describedby="empresa_id-help empresa_id-feedback">
+          <label for="empresa_id" class="form-label">Código de empresa</label>
+          <span class="underline" aria-hidden="true"></span>
+        </div>
+        <div id="empresa_id-help" class="form-text">Solicita este código al administrador de tu empresa.</div>
+        <div id="empresa_id-feedback" class="invalid-feedback">Ingresa el código de empresa.</div>
+
+        <div class="rf-float-field">
+          <input id="email" name="email" class="form-control form-control-lg" type="email" autocomplete="username"
+            inputmode="email" placeholder=" " required aria-describedby="email-feedback">
+          <label for="email" class="form-label">Correo electrónico</label>
+          <span class="underline" aria-hidden="true"></span>
+          <div id="email-feedback" class="invalid-feedback">Ingresa un correo válido.</div>
+        </div>
+
+        <div class="rf-float-field rf-float-field--password">
+          <div class="input-group input-group-lg">
+            <input id="password" name="password" class="form-control" type="password" autocomplete="current-password"
+              placeholder=" " required aria-describedby="password-feedback">
+            <label for="password" class="form-label">Contraseña</label>
+            <button class="btn btn-outline-secondary rf-password-toggle" type="button" data-password-toggle="password"
+              aria-label="Mostrar contraseña" aria-pressed="false">
+              <i class="bi bi-eye" data-password-icon></i>
+            </button>
+          </div>
+          <span class="underline" aria-hidden="true"></span>
+          <div id="password-feedback" class="invalid-feedback">Ingresa tu contraseña.</div>
+        </div>
+
+        <!-- <div class="mb-4">
+          <div class="input-group input-group-lg">
+            <input id="password" name="password" class="form-control" type="password" autocomplete="current-password"
+              placeholder="Contraseña" required aria-describedby="password-feedback">
+            <button class="btn btn-outline-secondary rf-password-toggle" type="button" data-password-toggle="password"
+              aria-label="Mostrar contraseña" aria-pressed="false">
+              <i class="bi bi-eye" data-password-icon></i>
+            </button>
+            <div id="password-feedback" class="invalid-feedback">Ingresa tu contraseña.</div>
+          </div>
+        </div> -->
+
+        <button class="btn btn-primary btn-lg w-100 rf-login-submit" type="submit" data-submit-label="Ingresando…">
+          <span class="rf-button-label">Ingresar al panel</span>
+          <span class="spinner-border spinner-border-sm ms-2 d-none" aria-hidden="true"></span>
+        </button>
+      </form>
+      <p class="rf-login-security"><span aria-hidden="true">♢</span> Conexión protegida · Tus credenciales no se
+        comparten</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

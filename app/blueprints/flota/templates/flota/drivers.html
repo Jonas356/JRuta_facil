@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state, pagination %}
+{% block title %}Choferes · RutaFácil{% endblock %}
+{% block content %}
+  <div class="rf-page-heading">
+    <div><p class="rf-eyebrow rf-eyebrow--blue">GESTIÓN DE FLOTA</p><h1>Choferes</h1><p class="rf-text-muted">Licencias, vigencia y disponibilidad del equipo.</p></div>
+    {% if "Administrador" in web_roles %}<button class="btn btn-primary rf-mobile-action" type="button" data-bs-toggle="modal" data-bs-target="#driver-modal"><span aria-hidden="true">＋</span> Añadir chofer</button>{% endif %}
+  </div>
+  <section class="rf-card rf-toolbar" aria-label="Filtros de choferes">
+    <div class="rf-search-wrap"><label class="visually-hidden" for="driver-search">Buscar chofer</label><span aria-hidden="true">⌕</span><input id="driver-search" class="form-control" type="search" placeholder="Buscar por nombre o categoría" autocomplete="off"></div>
+    <label class="visually-hidden" for="driver-status-filter">Filtrar por estado</label><select id="driver-status-filter" class="form-select rf-filter-select"><option value="">Todos</option><option value="vigente">Licencia vigente</option><option value="vencida">Licencia vencida</option><option value="inactivo">Inactivos</option></select>
+    <button class="btn btn-light" type="button" data-refresh aria-label="Actualizar lista">↻ Actualizar</button>
+  </section>
+  <div class="rf-feedback alert alert-danger d-none" data-error role="alert"><strong>No se pudo cargar la lista.</strong> <span data-error-message></span><button class="btn btn-sm btn-outline-danger ms-2" type="button" data-retry>Reintentar</button></div>
+  <p class="visually-hidden" data-loading role="status" aria-live="polite">Cargando choferes…</p>
+  <div class="rf-skeleton-grid" data-skeleton aria-hidden="true"><div class="rf-skeleton-card"></div><div class="rf-skeleton-card"></div><div class="rf-skeleton-card"></div></div>
+  <section data-empty hidden>{{ empty_state("Aún no hay choferes", "Registra el equipo para ver licencias y vigencias.", "♧") }}</section>
+  <section class="rf-mobile-cards" data-mobile-list aria-label="Lista de choferes"></section>
+  <section class="rf-card rf-table-card d-none d-lg-block" aria-label="Tabla de choferes">
+    <div class="table-responsive"><table class="table align-middle rf-table mb-0"><thead><tr><th>Nombre</th><th>Licencia</th><th>Vigencia</th><th>Disponibilidad</th><th><span class="visually-hidden">Acciones</span></th></tr></thead><tbody data-table-body></tbody></table></div>
+    {{ pagination("Choferes") }}
+  </section>
+  {% if "Administrador" in web_roles %}
+    <div class="modal fade" id="driver-modal" tabindex="-1" aria-labelledby="driver-modal-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down"><div class="modal-content rf-modal-content">
+      <form id="driver-form" class="rf-validated-form" novalidate>
+        <div class="modal-header"><div><p class="rf-eyebrow rf-eyebrow--blue mb-1">FLOTA</p><h2 class="modal-title fs-5" id="driver-modal-title">Añadir chofer</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+        <div class="modal-body"><input type="hidden" name="id">
+          <div class="mb-3"><label class="form-label" for="driver-name">Nombre completo</label><input id="driver-name" name="nombre" class="form-control" maxlength="150" autocomplete="name" required><div class="invalid-feedback">Ingresa el nombre completo.</div></div>
+          <div class="row g-3"><div class="col-6"><label class="form-label" for="driver-category">Categoría</label><select id="driver-category" name="licencia_categoria" class="form-select" required><option value="">Selecciona</option><option>A</option><option>B</option><option>C</option></select><div class="invalid-feedback">Selecciona una categoría.</div></div>
+          <div class="col-6"><label class="form-label" for="driver-expiry">Vigencia hasta</label><input id="driver-expiry" name="licencia_vigencia" class="form-control" type="date" required><div class="invalid-feedback">Selecciona una fecha.</div></div></div>
+          <div class="alert alert-danger mt-3 d-none" data-form-error role="alert"></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary" data-submit-label="Guardando…">Guardar chofer</button></div>
+      </form>
+    </div></div></div>
+  {% endif %}
+  <div class="modal fade" id="driver-docs-modal" tabindex="-1" aria-labelledby="driver-docs-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+      <div class="modal-content rf-modal-content">
+        <div class="modal-header"><div><p class="rf-eyebrow rf-eyebrow--blue mb-1">DOCUMENTACIÓN</p><h2 class="modal-title fs-5" id="driver-docs-title">Documentos del chofer</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+        <div class="modal-body">
+          <div class="rf-document-list" data-driver-doc-list aria-live="polite"></div>
+          <div class="alert alert-danger d-none mt-3" data-driver-doc-error role="alert"></div>
+          {% if "Administrador" in web_roles %}
+            <form id="driver-doc-form" class="rf-document-form mt-3">
+              <input type="hidden" name="chofer_id">
+              <div class="mb-3"><label class="form-label" for="driver-doc-type">Tipo de documento</label><input id="driver-doc-type" name="tipo" class="form-control" maxlength="50" placeholder="Certificado médico" required></div>
+              <div class="mb-3"><label class="form-label" for="driver-doc-expiry">Fecha de vencimiento</label><input id="driver-doc-expiry" name="vence" class="form-control" type="date" required></div>
+              <button class="btn btn-primary w-100" type="submit">Añadir documento</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/flota-drivers.js') }}"></script>{% endblock %}

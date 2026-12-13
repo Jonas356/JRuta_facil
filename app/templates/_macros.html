@@ -1,0 +1,41 @@
+{% macro field(label, name, type="text", required=false, autocomplete="off",
+help_text="") -%}
+<div class="mb-3">
+  <label class="form-label" for="{{ name }}">{{ label }}{% if required %}<span class="text-danger" aria-hidden="true">
+      *</span>{% endif %}</label>
+  <input class="form-control" id="{{ name }}" name="{{ name }}" type="{{ type }}" autocomplete="{{ autocomplete }}" {%
+    if required %}required{% endif %}
+    aria-describedby="{{ name }}-feedback{% if help_text %} {{ name }}-help{% endif %}" />
+  {% if help_text %}
+  <div class="form-text" id="{{ name }}-help">{{ help_text }}</div>
+  {% endif %}
+  <div class="invalid-feedback" id="{{ name }}-feedback">
+    Revisa este campo.
+  </div>
+</div>
+{%- endmacro %} {% macro semaphore(status, label=None) -%} {% set normalized =
+status|lower %} {% if normalized in ["operativo", "vigente", "activo", "ok"] %}
+<span class="rf-badge-semaforo rf-semaforo--ok"><span aria-hidden="true">●</span> {{ label or status }}</span>
+{% elif normalized in ["mantenimiento", "por vencer", "advertencia"] %}
+<span class="rf-badge-semaforo rf-semaforo--warning"><span aria-hidden="true">●</span> {{ label or status }}</span>
+{% else %}
+<span class="rf-badge-semaforo rf-semaforo--danger"><span aria-hidden="true">●</span> {{ label or status }}</span>
+{% endif %} {%- endmacro %} {% macro empty_state(title, message, icon="◇") -%}
+<div class="rf-empty-state">
+  <span class="rf-empty-icon" aria-hidden="true">{{ icon }}</span>
+  <h3>{{ title }}</h3>
+  <p>{{ message }}</p>
+</div>
+{%- endmacro %} {% macro pagination(label="Resultados") -%}
+<nav class="rf-pagination" aria-label="Paginación">
+  <span class="rf-text-muted" data-page-summary>{{ label }}</span>
+  <div class="btn-group" role="group">
+    <button class="btn btn-outline-secondary" type="button" data-page-prev aria-label="Página anterior">
+      Anterior
+    </button>
+    <button class="btn btn-outline-secondary" type="button" data-page-next aria-label="Página siguiente">
+      Siguiente
+    </button>
+  </div>
+</nav>
+{%- endmacro %}

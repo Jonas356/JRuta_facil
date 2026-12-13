@@ -45,4 +45,5 @@ async function flushSync() {
 }
 
 window.addEventListener("online", flushSync);
+document.getElementById("sync-button")?.addEventListener("click", flushSync);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/static/sw.js");

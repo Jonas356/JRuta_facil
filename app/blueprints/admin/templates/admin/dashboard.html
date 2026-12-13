@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% from "_macros.html" import empty_state %}
+{% block title %}Resumen · RutaFácil{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard-extra.css') }}">
+{% endblock %}
+{% block content %}
+<div class="rf-page-heading">
+  <div>
+    <p class="rf-eyebrow rf-eyebrow--blue">PANEL DE ADMINISTRACIÓN</p>
+    <h1>Buen día, {{ web_user.nombre.split(" ")[0] }}</h1>
+    <p class="rf-text-muted">Este es el estado de la operación de tu empresa.</p>
+  </div>
+  <a class="btn btn-outline-primary rf-mobile-action" href="{{ url_for('admin_pages.configuracion_page') }}"><i
+      class="bi bi-nut"></i>
+    Configurar empresa</a>
+</div>
+<p class="rf-date-line"><span aria-hidden="true"><i class="bi bi-clock"></i></span> Zona horaria: La Paz, Bolivia <span
+    data-local-date></span>
+</p>
+<p class="visually-hidden" data-loading role="status" aria-live="polite">Cargando el resumen…</p>
+
+<section class="rf-dashboard-grid rf-kpi-grid" aria-label="Indicadores de flota">
+
+  <article class="rf-kpi-card rf-card">
+    <div class="rf-kpi-top">
+      <span class="rf-kpi-icon rf-kpi-icon--blue" aria-hidden="true"><i class="bi bi-bus-front"></i></span>
+      <span class="rf-kpi-caption">UNIDADES</span>
+    </div>
+    <strong class="rf-kpi-number" data-kpi="vehicles">—</strong>
+    <a class="rf-kpi-detail stretched-link text-decoration-none" href="{{ url_for('flota_pages.vehiculos_page') }}">
+      vehículos registrados
+    </a>
+  </article>
+
+
+
+  <article class="rf-kpi-card rf-card">
+    <div class="rf-kpi-top">
+      <span class="rf-kpi-icon rf-kpi-icon--green" aria-hidden="true"><i class="bi bi-person-vcard"></i></span>
+      <span class="rf-kpi-caption">EQUIPO</span>
+    </div>
+    <strong class="rf-kpi-number" data-kpi="drivers">—</strong>
+    <a class="rf-kpi-detail stretched-link text-decoration-none" href="{{ url_for('flota_pages.choferes_page') }}">
+      choferes activos
+    </a>
+  </article>
+
+  <article class="rf-kpi-card rf-card">
+    <div class="rf-kpi-top">
+      <span class="rf-kpi-icon rf-kpi-icon--amber" aria-hidden="true"><i class="bi bi-file-earmark"></i></span>
+      <span class="rf-kpi-caption">ATENCIÓN</span>
+    </div>
+    <strong class="rf-kpi-number" data-kpi="documents">—</strong>
+    <a class="rf-kpi-detail stretched-link text-decoration-none" href="{{ url_for('flota_pages.documentos_page') }}">
+      documentos por revisar
+    </a>
+  </article>
+
+  <article class="rf-kpi-card rf-card">
+    <div class="rf-kpi-top">
+      <span class="rf-kpi-icon rf-kpi-icon--violet" aria-hidden="true"><i class="bi bi-person-lines-fill"></i></span>
+      <span class="rf-kpi-caption">USUARIOS</span>
+    </div>
+    <strong class="rf-kpi-number" data-kpi="users">—</strong>
+    <a class="rf-kpi-detail stretched-link text-decoration-none" href="{{ url_for('admin_pages.usuarios_page') }}">
+      cuentas en la empresa
+    </a>
+  </article>
+</section>
+
+
+
+<!-- <article class="rf-kpi-card rf-card">
+    <div class="rf-kpi-top"><span class="rf-kpi-icon rf-kpi-icon--blue" aria-hidden="true"><i
+          class="bi bi-bus-front"></i></span><span class="rf-kpi-caption">UNIDADES</span></div><strong
+      class="rf-kpi-number" data-kpi="vehicles">—</strong><span class="rf-kpi-detail">vehículos registrados</span>
+  </article> -->
+<!-- <article class="rf-kpi-card rf-card">
+    <div class="rf-kpi-top"><span class="rf-kpi-icon rf-kpi-icon--green" aria-hidden="true"><i
+          class="bi bi-person-vcard"></i></span><span class="rf-kpi-caption">EQUIPO</span></div><strong
+      class="rf-kpi-number" data-kpi="drivers">—</strong><span class="rf-kpi-detail">choferes activos</span>
+  </article>
+  <article class="rf-kpi-card rf-card">
+    <div class="rf-kpi-top"><span class="rf-kpi-icon rf-kpi-icon--amber" aria-hidden="true"><i
+          class="bi bi-file-earmark"></i></span><span class="rf-kpi-caption">ATENCIÓN</span></div><strong
+      class="rf-kpi-number" data-kpi="documents">—</strong><span class="rf-kpi-detail">documentos por revisar</span>
+  </article>
+  <article class="rf-kpi-card rf-card">
+    <div class="rf-kpi-top"><span class="rf-kpi-icon rf-kpi-icon--violet" aria-hidden="true"><i
+          class="bi bi-person-lines-fill"></i></span><span class="rf-kpi-caption">USUARIOS</span></div><strong
+      class="rf-kpi-number" data-kpi="users">—</strong><span class="rf-kpi-detail">cuentas en la empresa</span>
+  </article> -->
+</section>
+<div class="rf-dashboard-columns">
+  <section class="rf-card rf-panel-card">
+    <div class="rf-section-heading">
+      <div>
+        <p class="rf-eyebrow rf-eyebrow--blue">SEGUIMIENTO</p>
+        <h2>Alertas de documentación</h2>
+      </div><a class="rf-text-link" href="{{ url_for('flota_pages.documentos_page') }}">Ver todas <span
+          aria-hidden="true">→</span></a>
+    </div>
+    <div class="rf-alert-list" data-dashboard-alerts>
+      <div class="rf-inline-skeleton" aria-hidden="true"></div>
+      <div class="rf-inline-skeleton" aria-hidden="true"></div>
+    </div>
+    <div class="rf-feedback alert alert-danger d-none mt-3" data-error role="alert">No se pudo cargar el resumen.
+      <button class="btn btn-sm btn-outline-danger" type="button" data-retry>Reintentar</button>
+    </div>
+  </section>
+  <section class="rf-card rf-panel-card rf-quick-panel">
+    <div class="rf-section-heading">
+      <div>
+        <p class="rf-eyebrow rf-eyebrow--blue">ACCESO RÁPIDO</p>
+        <h2>¿Qué necesitas hacer?</h2>
+      </div>
+    </div>
+    <a class="rf-quick-link" href="{{ url_for('flota_pages.vehiculos_page') }}"><span class="rf-quick-icon"
+        aria-hidden="true">▰</span><span><strong>Gestionar vehículos</strong><small>Revisar disponibilidad y
+          capacidad</small></span><span aria-hidden="true">→</span></a>
+    <a class="rf-quick-link" href="{{ url_for('flota_pages.choferes_page') }}"><span class="rf-quick-icon"
+        aria-hidden="true">♧</span><span><strong>Gestionar choferes</strong><small>Revisar licencias y
+          vigencias</small></span><span aria-hidden="true">→</span></a>
+    <a class="rf-quick-link" href="{{ url_for('admin_pages.usuarios_page') }}"><span class="rf-quick-icon"
+        aria-hidden="true">♙</span><span><strong>Administrar usuarios</strong><small>Accesos y roles de
+          equipo</small></span><span aria-hidden="true">→</span></a>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='js/admin-dashboard.js') }}"></script>{% endblock %}

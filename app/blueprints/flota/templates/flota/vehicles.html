@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% from "_macros.html" import semaphore, empty_state, pagination %}
+{% block title %}Vehículos · RutaFácil{% endblock %}
+{% block content %}
+  <div class="rf-page-heading">
+    <div>
+      <p class="rf-eyebrow rf-eyebrow--blue">GESTIÓN DE FLOTA</p>
+      <h1>Vehículos</h1>
+      <p class="rf-text-muted">Consulta unidades, capacidad y estado operativo.</p>
+    </div>
+    {% if "Administrador" in web_roles %}
+      <button class="btn btn-primary rf-mobile-action" type="button" data-bs-toggle="modal" data-bs-target="#vehicle-modal"><span aria-hidden="true">＋</span> Añadir vehículo</button>
+    {% endif %}
+  </div>
+
+  <section class="rf-card rf-toolbar" aria-label="Filtros de vehículos">
+    <div class="rf-search-wrap">
+      <label class="visually-hidden" for="vehicle-search">Buscar vehículo</label>
+      <span aria-hidden="true">⌕</span>
+      <input id="vehicle-search" class="form-control" type="search" placeholder="Buscar por placa o tipo" autocomplete="off">
+    </div>
+    <label class="visually-hidden" for="vehicle-status-filter">Filtrar por estado</label>
+    <select id="vehicle-status-filter" class="form-select rf-filter-select">
+      <option value="">Todos los estados</option>
+      <option value="operativo">Operativo</option>
+      <option value="fuera">Fuera de servicio</option>
+    </select>
+    <button class="btn btn-light" type="button" data-refresh aria-label="Actualizar lista">↻ Actualizar</button>
+  </section>
+
+  <div class="rf-feedback alert alert-danger d-none" data-error role="alert">
+    <strong>No se pudo cargar la flota.</strong>
+    <span data-error-message>Verifica la conexión e inténtalo nuevamente.</span>
+    <button class="btn btn-sm btn-outline-danger ms-2" type="button" data-retry>Reintentar</button>
+  </div>
+  <p class="visually-hidden" data-loading role="status" aria-live="polite">Cargando vehículos…</p>
+  <div class="rf-skeleton-grid" data-skeleton aria-hidden="true">
+    <div class="rf-skeleton-card"></div><div class="rf-skeleton-card"></div><div class="rf-skeleton-card"></div>
+  </div>
+  <section data-empty hidden>
+    {{ empty_state("Aún no hay vehículos", "Cuando registres unidades, aparecerán aquí.", "▰") }}
+  </section>
+  <section class="rf-mobile-cards" data-mobile-list aria-label="Lista de vehículos"></section>
+  <section class="rf-card rf-table-card d-none d-lg-block" aria-label="Tabla de vehículos">
+    <div class="table-responsive">
+      <table class="table align-middle rf-table mb-0">
+        <thead><tr>
+          <th scope="col"><button class="rf-sort-button" type="button" data-sort="placa">Vehículo ↕</button></th>
+          <th scope="col">Capacidad</th><th scope="col">Rendimiento</th><th scope="col">Combustible</th>
+          <th scope="col"><button class="rf-sort-button" type="button" data-sort="operativo">Estado ↕</button></th><th scope="col"><span class="visually-hidden">Acciones</span></th>
+        </tr></thead>
+        <tbody data-table-body></tbody>
+      </table>
+    </div>
+    {{ pagination("Unidades de la flota") }}
+  </section>
+
+  {% if "Administrador" in web_roles %}
+    <div class="modal fade" id="vehicle-modal" tabindex="-1" aria-labelledby="vehicle-modal-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+        <div class="modal-content rf-modal-content">
+          <form id="vehicle-form" class="rf-validated-form" novalidate>
+            <div class="modal-header">
+              <div><p class="rf-eyebrow rf-eyebrow--blue mb-1">FLOTA</p><h2 class="modal-title fs-5" id="vehicle-modal-title">Añadir vehículo</h2></div>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+              <input type="hidden" name="id">
+              <div class="row g-3">
+                <div class="col-12 col-md-6"><label class="form-label" for="vehicle-plate">Placa</label><input id="vehicle-plate" name="placa" class="form-control rf-badge-placa" maxlength="20" autocomplete="off" required><div class="invalid-feedback">Ingresa la placa.</div></div>
+                <div class="col-12 col-md-6"><label class="form-label" for="vehicle-type">Tipo</label><input id="vehicle-type" name="tipo" class="form-control" maxlength="50" placeholder="Minibús, vagoneta…" required><div class="invalid-feedback">Ingresa el tipo de vehículo.</div></div>
+                <div class="col-6"><label class="form-label" for="vehicle-capacity">Capacidad (pasajeros)</label><input id="vehicle-capacity" name="capacidad" class="form-control" type="number" min="1" step="1" inputmode="numeric" required><div class="invalid-feedback">La capacidad debe ser mayor a cero.</div></div>
+                <div class="col-6"><label class="form-label" for="vehicle-efficiency">Rendimiento (km/L)</label><input id="vehicle-efficiency" name="rendimiento_km_l" class="form-control" type="number" min="0.1" step="0.1" inputmode="decimal" required><div class="invalid-feedback">Ingresa un rendimiento válido.</div></div>
+                <div class="col-12 col-md-6"><label class="form-label" for="vehicle-fuel">Combustible</label><select id="vehicle-fuel" name="combustible" class="form-select"><option>Gasolina</option><option>Diesel</option></select></div>
+                <div class="col-12 col-md-6"><label class="form-label" for="vehicle-operational">Estado</label><select id="vehicle-operational" name="operativo" class="form-select"><option value="true">Operativo</option><option value="false">Fuera de servicio</option></select></div>
+                <div class="col-6"><label class="form-label" for="vehicle-lat">Latitud base</label><input id="vehicle-lat" name="base_latitud" class="form-control" type="number" min="-90" max="90" step="any" inputmode="decimal"></div>
+                <div class="col-6"><label class="form-label" for="vehicle-lon">Longitud base</label><input id="vehicle-lon" name="base_longitud" class="form-control" type="number" min="-180" max="180" step="any" inputmode="decimal"></div>
+              </div>
+              <p class="rf-form-note mt-3 mb-0">El backend actual maneja estado operativo sí/no; mantenimiento requiere agregar el campo correspondiente al modelo y esquema.</p>
+              <div class="alert alert-danger mt-3 d-none" data-form-error role="alert"></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button><button type="submit" class="btn btn-primary" data-submit-label="Guardando…">Guardar vehículo</button></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+  <div class="modal fade" id="vehicle-docs-modal" tabindex="-1" aria-labelledby="vehicle-docs-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+      <div class="modal-content rf-modal-content">
+        <div class="modal-header"><div><p class="rf-eyebrow rf-eyebrow--blue mb-1">DOCUMENTACIÓN</p><h2 class="modal-title fs-5" id="vehicle-docs-title">Documentos del vehículo</h2></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button></div>
+        <div class="modal-body">
+          <div class="rf-document-list" data-vehicle-doc-list aria-live="polite"></div>
+          <div class="alert alert-danger d-none mt-3" data-vehicle-doc-error role="alert"></div>
+          {% if "Administrador" in web_roles %}
+            <form id="vehicle-doc-form" class="rf-document-form mt-3">
+              <input type="hidden" name="vehiculo_id">
+              <div class="mb-3"><label class="form-label" for="vehicle-doc-type">Tipo de documento</label><select id="vehicle-doc-type" name="tipo" class="form-select"><option>SOAT</option><option>Inspección técnica</option><option>Otro</option></select></div>
+              <div class="mb-3"><label class="form-label" for="vehicle-doc-expiry">Fecha de vencimiento</label><input id="vehicle-doc-expiry" name="vence" class="form-control" type="date" required></div>
+              <button class="btn btn-primary w-100" type="submit">Añadir documento</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+{% block scripts %}<script type="module" src="{{ url_for('static', filename='js/flota-vehicles.js') }}"></script>{% endblock %}

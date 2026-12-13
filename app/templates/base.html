@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1E3A8A">
+  <meta name="description" content="Administración de transporte turístico RutaFácil">
+  <title>{% block title %}RutaFácil{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+  <link rel="stylesheet"
+    href="{{ url_for('static', filename='vendor/bootstrap/bootstrap-icons/font/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{url_for('static', filename='css/animaciones_propias.css')}}">
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+  <a class="rf-skip-link" href="#contenido">Saltar al contenido</a>
+  {% if web_user %}
+  <header class="rf-topbar">
+    <a class="rf-brand"
+      href="{{ url_for('admin_pages.dashboard') if 'Administrador' in web_roles else url_for('flota_pages.vehiculos_page') }}"
+      aria-label="RutaFácil, inicio">
+      <span class="rf-brand-mark" aria-hidden="true">R</span>
+      <span>Ruta<span class="rf-brand-light">Fácil</span></span>
+    </a>
+    <div class="rf-topbar-context">
+      <span class="rf-context-label">Empresa activa</span>
+      <span class="rf-context-value">Empresa #{{ web_company_id }}</span>
+    </div>
+    <div class="dropdown">
+      <button class="rf-profile-button dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <span class="rf-avatar" aria-hidden="true">{{ web_user.nombre[:1]|upper }}</span>
+        <span class="rf-profile-copy"><strong>{{ web_user.nombre }}</strong><small>{{ web_roles|join(", ")
+            }}</small></span>
+      </button>
+      <ul class="dropdown-menu dropdown-menu-end shadow">
+        <li><span class="dropdown-item-text">{{ web_user.email }}</span></li>
+        <li>
+          <hr class="dropdown-divider">
+        </li>
+        <li>
+          <form action="{{ url_for('auth_pages.logout_page') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ web_csrf_token }}">
+            <button class="dropdown-item text-danger" type="submit">Cerrar sesión</button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <div class="rf-layout">
+    <aside class="rf-sidebar" aria-label="Navegación principal">
+      <p class="rf-nav-caption">MENÚ PRINCIPAL</p>
+      {% if 'Administrador' in web_roles %}
+      <a class="rf-nav-link {{ 'is-active' if active_page == 'dashboard' else '' }}"
+        href="{{ url_for('admin_pages.dashboard') }}"><i class="bi bi-journal-bookmark-fill" aria-hidden="true"></i>
+        Resumen</a>
+      <a class="rf-nav-link {{ 'is-active' if active_page == 'users' else '' }}"
+        href="{{ url_for('admin_pages.usuarios_page') }}"><i class="bi bi-person-fill" aria-hidden="true"></i>
+        Usuarios</a>
+      <a class="rf-nav-link {{ 'is-active' if active_page == 'settings' else '' }}"
+        href="{{ url_for('admin_pages.configuracion_page') }}"><i class="bi bi-nut" aria-hidden="true"></i>
+        Parámetros</a>
+      {% endif %}
+      {% if 'Administrador' in web_roles or 'Operador' in web_roles %}
+      <a class="rf-nav-link {{ 'is-active' if active_page == 'vehicles' else '' }}"
+        href="{{ url_for('flota_pages.vehiculos_page') }}"><i class="bi bi-bus-front" aria-hidden="true"></i>
+        Vehículos</a>
+      <a class="rf-nav-link {{ 'is-active' if active_page == 'drivers' else '' }}"
+        href="{{ url_for('flota_pages.choferes_page') }}"><i class="bi bi-person-vcard-fill" aria-hidden="true"></i>
+        Choferes</a>
+      <a class="rf-nav-link {{ 'is-active' if active_page == 'documents' else '' }}"
+        href="{{ url_for('flota_pages.documentos_page') }}"><i class="bi bi-calendar-x" aria-hidden="true"></i>
+        Vencimientos</a>
+      {% endif %}
+      {% if 'Chofer' in web_roles %}
+      <a class="rf-nav-link" href="/"><span aria-hidden="true">⌂</span> Portal del chofer</a>
+      {% endif %}
+      <div class="rf-sidebar-footer">
+        <!-- <span class="rf-online-dot" aria-hidden="true"></span> -->
+        <i class="bi bi-shield-check text-success" aria-hidden="true"></i>
+        <span>Sesión protegida</span>
+      </div>
+    </aside>
+    {% endif %}
+    <main id="contenido" class="{{ 'rf-main' if web_user else 'rf-auth-shell' }}">
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+      <div class="{{ 'rf-toast-stack' if web_user else 'rf-auth-flashes' }}" aria-live="polite" aria-atomic="true">
+        {% for category, message in messages %}
+        <div
+          class="alert alert-{{ 'danger' if category == 'error' else category }} fade show{% if web_user %} alert-dismissible rf-flash{% endif %}"
+          role="status">
+          {{ message }}
+          {% if web_user %}<button type="button" class="btn-close" data-bs-dismiss="alert"
+            aria-label="Cerrar"></button>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+    {% if web_user %}
+  </div>
+  <nav class="rf-mobile-nav" aria-label="Navegación móvil">
+    {% if 'Administrador' in web_roles %}
+    <a class="{{ 'is-active' if active_page == 'dashboard' else '' }}" href="{{ url_for('admin_pages.dashboard') }}"><i
+        class="bi bi-journal-bookmark-fill" aria-hidden="true"></i><small>Resumen</small></a>
+    <a class="{{ 'is-active' if active_page == 'users' else '' }}" href="{{ url_for('admin_pages.usuarios_page') }}"><i
+        class="bi bi-person-fill" aria-hidden="true"></i><small>Usuarios</small></a>
+    {% endif %}
+    {% if 'Administrador' in web_roles or 'Operador' in web_roles %}
+    <a class="{{ 'is-active' if active_page == 'vehicles' else '' }}"
+      href="{{ url_for('flota_pages.vehiculos_page') }}"><i class="bi bi-bus-front"
+        aria-hidden="true"></i><small>Vehículos</small></a>
+    <a class="{{ 'is-active' if active_page == 'drivers' else '' }}"
+      href="{{ url_for('flota_pages.choferes_page') }}"><i class="bi bi-person-vcard-fill"
+        aria-hidden="true"></i><small>Choferes</small></a>
+    <a class="{{ 'is-active' if active_page == 'documents' else '' }}"
+      href="{{ url_for('flota_pages.documentos_page') }}"><i class="bi bi-bell"
+        aria-hidden="true"></i><small>Alertas</small></a>
+    {% endif %}
+  </nav>
+  {% endif %}
+  <script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/shell.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>
